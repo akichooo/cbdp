@@ -1,0 +1,65 @@
+# Lab 2: peer (shared-nothing, TCP) shuffle mode.
+
+services:
+  coordinator:
+    build: .
+    entrypoint: ["/app/coordinator"]
+    command:
+      - "--port"
+      - "8080"
+      - "--workers"
+      - "2"
+      - "--shards"
+      - "8"
+      - "--filelist"
+      - "https://db.in.tum.de/teaching/ss26/cbdp-lab/data/filelist_test.csv"
+    ports:
+      - "8080:8080"
+    networks:
+      - lab2
+
+  worker-alpha:
+    build: .
+    entrypoint: ["/app/worker"]
+    command:
+      - "--host"
+      - "coordinator"
+      - "--port"
+      - "8080"
+      - "--id"
+      - "worker-alpha"
+      - "--shuffle-mode"
+      - "peer"
+      - "--peer-host"
+      - "worker-alpha"
+      - "--peer-port"
+      - "9090"
+    depends_on:
+      - coordinator
+    networks:
+      - lab2
+
+  worker-beta:
+    build: .
+    entrypoint: ["/app/worker"]
+    command:
+      - "--host"
+      - "coordinator"
+      - "--port"
+      - "8080"
+      - "--id"
+      - "worker-beta"
+      - "--shuffle-mode"
+      - "peer"
+      - "--peer-host"
+      - "worker-beta"
+      - "--peer-port"
+      - "9090"
+    depends_on:
+      - coordinator
+    networks:
+      - lab2
+
+networks:
+  lab2:
+    driver: bridge

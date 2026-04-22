@@ -1,0 +1,48 @@
+# Lab 2: local (shared-volume) shuffle mode.
+# Peer variant: docker compose -f docker-compose.peer.yml up
+
+services:
+  coordinator:
+    build: .
+    entrypoint: ["/app/coordinator"]
+    command:
+      - "--port"
+      - "8080"
+      - "--workers"
+      - "2"
+      - "--shards"
+      - "8"
+      - "--filelist"
+      - "https://db.in.tum.de/teaching/ss26/cbdp-lab/data/filelist_test.csv"
+    ports:
+      - "8080:8080"
+    networks:
+      - lab2
+
+  worker:
+    build: .
+    entrypoint: ["/app/worker"]
+    command:
+      - "--host"
+      - "coordinator"
+      - "--port"
+      - "8080"
+      - "--shuffle-mode"
+      - "local"
+      - "--shuffle-dir"
+      - "/shuffle"
+    depends_on:
+      - coordinator
+    volumes:
+      - shuffle-data:/shuffle
+    networks:
+      - lab2
+    deploy:
+      replicas: 2
+
+volumes:
+  shuffle-data:
+
+networks:
+  lab2:
+    driver: bridge

@@ -1,0 +1,57 @@
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  script:
+    - cmake -B build -DCMAKE_BUILD_TYPE=Release
+    - cmake --build build -j$(nproc)
+  artifacts:
+    paths:
+      - build/coordinator
+      - build/worker
+      - build/test_storage
+      - build/test_protocol
+    expire_in: 1 hour
+
+check_report:
+  stage: build
+  script:
+    - bash -c '[ -f report.txt ] || [ -f report.md ] || [ -f report.pdf ]'
+
+test_unit:
+  stage: test
+  needs:
+    - build
+  script:
+    - ./build/test_protocol
+    - ./build/test_storage
+
+test_two_phase:
+  stage: test
+  needs:
+    - build
+  script:
+    - timeout 240 ./tests/test_two_phase.sh
+
+test_shard_routing:
+  stage: test
+  needs:
+    - build
+  script:
+    - timeout 240 ./tests/test_shard_routing.sh
+
+test_balance:
+  stage: test
+  needs:
+    - build
+  script:
+    - timeout 240 ./tests/test_balance.sh
+
+test_peer_exchange:
+  stage: test
+  needs:
+    - build
+  script:
+    - timeout 240 ./tests/test_peer_exchange.sh
