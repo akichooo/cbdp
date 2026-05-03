@@ -201,11 +201,32 @@ void PeerExchange::write_shard(
 // Return one map per partial: your own (local disk) plus every other
 // worker's (over TCP). Don't pull your own partial through the TCP path.
 // ---------------------------------------------------------------------------
-std::vector<std::unordered_map<std::string, uint64_t>>
-PeerExchange::read_shard(int shard_id) {
-    // TODO
-    (void)shard_id;
-    return {};
+std::vector<std::unordered_map<std::string, uint64_t>> PeerExchange::read_shard(int shard_id) {
+    std::vector<std::unordered_map<std::string, uint64_t>> partials;
+    
+    // Read local partial (if exists)
+    auto local_partial = impl_->read_local_partial(shard_id);
+    if (!local_partial.empty()) {
+        partials.push_back(local_partial);
+    }
+    
+    // Request from each peer
+    for (const auto& peer : impl_->peers) {
+        if (peer.worker_id == impl_->self_id) {
+            continue;  // don't request from self
+        }
+        
+        try {
+            auto remote_partial = impl_->pull_remote_partial(peer, shard_id);
+            if (!remote_partial.empty()) {
+                partials.push_back(remote_partial);
+            }
+        } catch (const std::exception&) {
+            // If peer is unreachable, skip it
+        }
+    }
+    
+    return partials;
 }
 
 void PeerExchange::clear() {

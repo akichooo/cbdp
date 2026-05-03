@@ -54,9 +54,29 @@ void LocalDirStorage::write_shard(
 // ---------------------------------------------------------------------------
 std::vector<std::unordered_map<std::string, uint64_t>>
 LocalDirStorage::read_shard(int shard_id) {
-    // TODO
-    (void)shard_id;
-    return {};
+    auto dir = shard_dir(shard_id);
+    std::vector<std::unordered_map<std::string, uint64_t>> partials;
+    
+    if (!fs::exists(dir)) {
+        return partials;
+    }
+
+    for (const auto& entry : fs::directory_iterator(dir)) {
+        if (entry.path().extension() == ".dat") {
+            std::ifstream in(entry.path(), std::ios::binary);
+            if (!in) continue;
+            
+            std::vector<uint8_t> data(
+                (std::istreambuf_iterator<char>(in)),
+                std::istreambuf_iterator<char>()
+            );
+            
+            auto counts = deserialize_counts(data);
+            partials.push_back(counts);
+        }
+    }
+    
+    return partials;
 }
 
 void LocalDirStorage::clear() {

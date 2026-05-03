@@ -62,9 +62,11 @@ struct WorkerHandle {
 // ---------------------------------------------------------------------------
 std::vector<std::vector<std::string>> assign_map_partitions(
     const std::vector<std::string>& partitions, int num_workers) {
-    // TODO
-    (void)partitions; (void)num_workers;
-    return {};
+    std::vector<std::vector<std::string>> result(num_workers);
+    for (size_t i = 0; i < partitions.size(); ++i) {
+        result[i % num_workers].push_back(partitions[i]);
+    }
+    return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -73,9 +75,11 @@ std::vector<std::vector<std::string>> assign_map_partitions(
 // Return num_workers vectors that partition [0, num_shards), deterministically.
 // ---------------------------------------------------------------------------
 std::vector<std::vector<int>> assign_merge_shards(int num_shards, int num_workers) {
-    // TODO
-    (void)num_shards; (void)num_workers;
-    return {};
+    std::vector<std::vector<int>> result(num_workers);
+    for (int i = 0; i < num_shards; ++i) {
+        result[i % num_workers].push_back(i);
+    }
+    return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -87,9 +91,23 @@ std::vector<std::vector<int>> assign_merge_shards(int num_shards, int num_worker
 // ---------------------------------------------------------------------------
 std::vector<std::pair<std::string, uint64_t>> merge_global_topk(
     const std::vector<MergeResultMsg>& shard_results, int k) {
-    // TODO
-    (void)shard_results; (void)k;
-    return {};
+    std::vector<std::pair<std::string, uint64_t>> all_pairs;
+    for (const auto& sr : shard_results) {
+        for (const auto& p : sr.top_k) {
+            all_pairs.push_back(p);
+        }
+    }
+    std::sort(all_pairs.begin(), all_pairs.end(),
+              [](const auto& a, const auto& b) {
+                  if (a.second != b.second) {
+                      return a.second > b.second;  // desc by count
+                  }
+                  return a.first < b.first;  // tie-breaker: lexicographic order
+              });
+    if (static_cast<int>(all_pairs.size()) > k) {
+        all_pairs.resize(k);
+    }
+    return all_pairs;
 }
 
 // ---------------------------------------------------------------------------
