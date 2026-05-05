@@ -1,6 +1,6 @@
 # Running Lab 2 on CloudLab
 
-Assumes you already have a CloudLab account, have joined the
+Assumes you al  dy have a CloudLab account, have joined the
 `labcbdpss26` project, and have uploaded your SSH pubkey to the portal.
 
 ---
