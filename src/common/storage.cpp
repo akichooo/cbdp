@@ -71,8 +71,7 @@ LocalDirStorage::read_shard(int shard_id) {
                 std::istreambuf_iterator<char>()
             );
             
-            auto counts = deserialize_counts(data);
-            partials.push_back(counts);
+            partials.push_back(deserialize_counts(data));
         }
     }
     

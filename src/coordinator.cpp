@@ -100,9 +100,9 @@ std::vector<std::pair<std::string, uint64_t>> merge_global_topk(
     std::sort(all_pairs.begin(), all_pairs.end(),
               [](const auto& a, const auto& b) {
                   if (a.second != b.second) {
-                      return a.second > b.second;  // desc by count
+                      return a.second > b.second;
                   }
-                  return a.first < b.first;  // tie-breaker: lexicographic order
+                  return a.first < b.first;
               });
     if (static_cast<int>(all_pairs.size()) > k) {
         all_pairs.resize(k);

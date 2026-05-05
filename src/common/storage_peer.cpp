@@ -204,16 +204,14 @@ void PeerExchange::write_shard(
 std::vector<std::unordered_map<std::string, uint64_t>> PeerExchange::read_shard(int shard_id) {
     std::vector<std::unordered_map<std::string, uint64_t>> partials;
     
-    // Read local partial (if exists)
     auto local_partial = impl_->read_local_partial(shard_id);
     if (!local_partial.empty()) {
         partials.push_back(local_partial);
     }
     
-    // Request from each peer
     for (const auto& peer : impl_->peers) {
         if (peer.worker_id == impl_->self_id) {
-            continue;  // don't request from self
+            continue;
         }
         
         try {
@@ -222,7 +220,6 @@ std::vector<std::unordered_map<std::string, uint64_t>> PeerExchange::read_shard(
                 partials.push_back(remote_partial);
             }
         } catch (const std::exception&) {
-            // If peer is unreachable, skip it
         }
     }
     
