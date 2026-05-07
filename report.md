@@ -1,4 +1,8 @@
-***Experiments
+***Experiments (had a lot of problems with cloudlab and could not fix my problems and run the experiments until the end time so i got help from the copilot to guide me trhough a more or less similar thing by doing some experiments locally
+the problem in question *** Resource reservation violation: 4 nodes of type c6525-25g requested,
+    but only 2 available because of existing resource reservations to other
+    projects or users. 
+TIMESTAMP: 15:00:52:442013 Released the mapper lock after RunAssign1)
 
 -Experiment (a): Input Source Comparison
 
