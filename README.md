@@ -203,11 +203,4 @@ Human-readable ranking of the global top 25 `(PU, DO, hour)` from the
 full filelist. Join each against the NYC Taxi Zone Lookup Table to
 produce entries like *"Penn Station → Upper West Side @ 17:00, 3912
 trips"*.
-
-## Submission
-
-Fork this repository into your namespace and add group members as
-developers. Submit via GitLab:
-
-- Code: all 7 TODOs implemented, CI green.
-- Report: `report.md`, `.txt`, or `.pdf` covering the deliverables above.
+(results in the report.md)
